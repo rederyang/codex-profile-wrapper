@@ -57,6 +57,8 @@ This also works with `codex -p team exec fork "parser review" "Summarize the ope
 
 ## Update or remove
 
-Run `./install.sh` again to update. Run `./install.sh --uninstall` to restore the previous command. Profiles, history and saved choices stay in place.
+Run `./install.sh` again to update. If a standalone Codex update points the command back to the recorded native CLI, rerunning the installer restores the wrapper. Unrelated links are left alone.
 
-Tested on macOS with Codex CLI 0.178.0. The wrapper reads the session index in read-only mode. Its schema may change between CLI versions.
+Run `./install.sh --uninstall` to restore the previous command. Profiles, history and saved choices stay in place.
+
+Tested on macOS with Codex CLI 0.178.0 and 0.180.0. The wrapper reads the session index in read-only mode. Its schema may change between CLI versions.

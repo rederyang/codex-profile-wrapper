@@ -174,6 +174,25 @@ class WrapperTest(unittest.TestCase):
         self.entry.symlink_to(self.native)
         self.install("--uninstall", ok=False)
         self.assertTrue(self.entry.samefile(self.native))
+        other = self.home / "different-cli"
+        other.touch(mode=0o700)
+        self.entry.unlink()
+        self.entry.symlink_to(other)
+        self.install(ok=False)
+        self.assertTrue(self.entry.samefile(other))
+
+    def test_reinstall_after_native_cli_resets_entry(self):
+        self.entry.symlink_to("../../upstream/bin/codex")
+        self.install()
+        wrapper = self.entry.resolve()
+        self.assertNotEqual(wrapper, self.native)
+        self.entry.unlink()
+        self.entry.symlink_to(self.native)
+        self.install()
+        self.assertEqual(self.entry.resolve(), wrapper)
+        self.assertEqual(self.cli("--version"), ["--version"])
+        self.install("--uninstall")
+        self.assertEqual(os.readlink(self.entry), "../../upstream/bin/codex")
 
     def test_existing_launcher_is_restored(self):
         legacy = self.home / ".local/share/codex-profile-picker"

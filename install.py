@@ -46,12 +46,7 @@ def installation():
         if path.is_symlink() or not path.is_file() or digest(path) != info["sha256"].get(name):
             fail(f"{path} has changed. Back up local edits before continuing.")
     entry = Path(info["entry"])
-    if (
-        not entry.is_absolute()
-        or entry.name != "codex"
-        or not entry.is_symlink()
-        or os.readlink(entry) != str(LAUNCHER)
-    ):
+    if not entry.is_absolute() or entry.name != "codex" or not entry.is_symlink():
         fail(f"The command at {entry} has changed. It was left untouched.")
     return info
 
@@ -69,6 +64,8 @@ def uninstall(info):
         print("Already uninstalled.")
         return
     entry = Path(info["entry"])
+    if os.readlink(entry) != str(LAUNCHER):
+        fail(f"The command at {entry} has changed. It was left untouched.")
     if info["previous"] is None:
         entry.unlink()
     else:
@@ -85,11 +82,10 @@ def native_path(option, info, entry, previous):
     if not found:
         fail("Install Codex CLI first or pass --codex /path/to/codex.")
     native = absolute(found)
-    if native == entry or (entry.exists() and native.exists() and entry.samefile(native)):
-        if info:
-            fail("--codex must point to the original CLI, outside the wrapper.")
-        if previous is not None:
-            native = absolute(entry.parent / previous)
+    if not info and previous is not None and (
+        native == entry or (entry.exists() and native.exists() and entry.samefile(native))
+    ):
+        native = absolute(entry.parent / previous)
     # A pre-release launcher may already be linked into the same bin directory.
     legacy = APP.parent / "codex-profile-picker"
     if native == legacy / "codex" and (legacy / "install.json").is_file():
@@ -115,7 +111,12 @@ def install(args, info):
         fail("Choose a bin directory outside the application directory.")
     if os.path.lexists(entry) and not entry.is_symlink():
         fail(f"Refusing to replace {entry}. Use --bin-dir ~/.local/codex-wrapper-bin.")
-    previous = info["previous"] if info else os.readlink(entry) if entry.is_symlink() else None
+    current = os.readlink(entry) if entry.is_symlink() else None
+    # A standalone Codex update can relink the command to our recorded native CLI.
+    # Reinstall may recover that exact link, keeping the original uninstall target.
+    if info and current not in (str(LAUNCHER), info["native"]):
+        fail(f"The command at {entry} has changed. It was left untouched.")
+    previous = info["previous"] if info else current
     if not info and previous is not None:
         found = shutil.which("codex")
         if not entry.exists() or not found or not entry.samefile(found):
@@ -150,13 +151,12 @@ def install(args, info):
             APP.rename(old)
         try:
             stage.rename(APP)
-            if not info:
-                if previous is None:
-                    entry.symlink_to(LAUNCHER)
-                elif entry.is_symlink() and os.readlink(entry) == previous:
-                    link_to(entry, LAUNCHER)
-                else:
-                    fail("The existing Codex entry changed during installation.")
+            if current is None:
+                entry.symlink_to(LAUNCHER)
+            elif not entry.is_symlink() or os.readlink(entry) != current:
+                fail("The existing Codex entry changed during installation.")
+            elif current != str(LAUNCHER):
+                link_to(entry, LAUNCHER)
         except BaseException:
             if APP.exists() and not stage.exists():
                 APP.rename(stage)
