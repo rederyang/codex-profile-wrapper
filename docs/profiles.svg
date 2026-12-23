@@ -1,0 +1,66 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1100 636" width="1100" height="636" role="img" aria-labelledby="title">
+<title id="title">Select a profile · codex</title>
+<rect width="1100" height="636" rx="22" fill="#1e1e2e"/>
+<path fill="#181825" d="M0 22Q0 0 22 0H1078Q1100 0 1100 22V68H0Z"/>
+<circle cx="40" cy="34" r="9" fill="#f38ba8"/><circle cx="72" cy="34" r="9" fill="#f9e2af"/><circle cx="104" cy="34" r="9" fill="#a6e3a1"/>
+<g font-family="Menlo, Consolas, 'Liberation Mono', monospace" font-size="23">
+<text x="550" y="42" text-anchor="middle" fill="#bac2de">codex</text>
+<rect x="158" y="164" width="70" height="34" rx="3" fill="#4c4c4c"/>
+<rect x="452" y="164" width="84" height="34" rx="3" fill="#393947"/>
+<rect x="55" y="300" width="1014" height="34" rx="3" fill="#2a2a39"/>
+<rect x="55" y="368" width="1014" height="34" rx="3" fill="#2a2a39"/>
+<rect x="55" y="402" width="1014" height="34" rx="3" fill="#63a8f8"/>
+<text x="46" y="121" fill="#cdd6f4" font-weight="bold" textLength="84" lengthAdjust="spacingAndGlyphs">Select</text>
+<text x="144" y="121" fill="#cdd6f4" font-weight="bold" textLength="14" lengthAdjust="spacingAndGlyphs">a</text>
+<text x="172" y="121" fill="#cdd6f4" font-weight="bold" textLength="98" lengthAdjust="spacingAndGlyphs">profile</text>
+<text x="46" y="189" fill="#878ca4" textLength="98" lengthAdjust="spacingAndGlyphs">Filter:</text>
+<text x="172" y="189" fill="#cdd6f4" font-weight="bold" textLength="42" lengthAdjust="spacingAndGlyphs">All</text>
+<text x="242" y="189" fill="#878ca4" textLength="70" lengthAdjust="spacingAndGlyphs">Named</text>
+<text x="368" y="189" fill="#878ca4" textLength="70" lengthAdjust="spacingAndGlyphs">Sort:</text>
+<text x="466" y="189" fill="#cdd6f4" font-weight="bold" textLength="56" lengthAdjust="spacingAndGlyphs">Name</text>
+<text x="550" y="189" fill="#878ca4" textLength="112" lengthAdjust="spacingAndGlyphs">Modified</text>
+<text x="46" y="257" fill="#878ca4" textLength="56" lengthAdjust="spacingAndGlyphs">Type</text>
+<text x="116" y="257" fill="#878ca4" textLength="28" lengthAdjust="spacingAndGlyphs">to</text>
+<text x="158" y="257" fill="#878ca4" textLength="84" lengthAdjust="spacingAndGlyphs">search</text>
+<text x="88" y="325" fill="#8c91a8" textLength="28" lengthAdjust="spacingAndGlyphs">1.</text>
+<text x="130" y="325" fill="#f9e2af" textLength="98" lengthAdjust="spacingAndGlyphs">default</text>
+<text x="270" y="325" fill="#cdd6f4" textLength="84" lengthAdjust="spacingAndGlyphs">openai</text>
+<text x="410" y="325" fill="#8c91a8" textLength="98" lengthAdjust="spacingAndGlyphs">gpt-5.4</text>
+<text x="88" y="359" fill="#878ca4" textLength="28" lengthAdjust="spacingAndGlyphs">2.</text>
+<text x="130" y="359" fill="#94e2d5" textLength="70" lengthAdjust="spacingAndGlyphs">local</text>
+<text x="270" y="359" fill="#cdd6f4" textLength="84" lengthAdjust="spacingAndGlyphs">ollama</text>
+<text x="410" y="359" fill="#878ca4" textLength="154" lengthAdjust="spacingAndGlyphs">qwen3-coder</text>
+<text x="88" y="393" fill="#8c91a8" textLength="28" lengthAdjust="spacingAndGlyphs">3.</text>
+<text x="130" y="393" fill="#f5c2e7" textLength="84" lengthAdjust="spacingAndGlyphs">review</text>
+<text x="270" y="393" fill="#cdd6f4" textLength="84" lengthAdjust="spacingAndGlyphs">openai</text>
+<text x="410" y="393" fill="#8c91a8" textLength="168" lengthAdjust="spacingAndGlyphs">gpt-5.4-mini</text>
+<text x="60" y="427" fill="#00002e" font-weight="bold" textLength="14" lengthAdjust="spacingAndGlyphs">›</text>
+<text x="88" y="427" fill="#393b45" textLength="28" lengthAdjust="spacingAndGlyphs">4.</text>
+<text x="130" y="427" fill="#373a4e" font-weight="bold" textLength="56" lengthAdjust="spacingAndGlyphs">team</text>
+<text x="270" y="427" fill="#393b43" textLength="98" lengthAdjust="spacingAndGlyphs">gateway</text>
+<text x="410" y="427" fill="#393b45" textLength="98" lengthAdjust="spacingAndGlyphs">gpt-5.4</text>
+<path d="M32 521h826" stroke="#585b70" stroke-width="2"/>
+<text x="872" y="529" fill="#878ca4" textLength="14" lengthAdjust="spacingAndGlyphs">4</text>
+<text x="900" y="529" fill="#878ca4" textLength="14" lengthAdjust="spacingAndGlyphs">/</text>
+<text x="928" y="529" fill="#878ca4" textLength="14" lengthAdjust="spacingAndGlyphs">4</text>
+<text x="956" y="529" fill="#878ca4" textLength="14" lengthAdjust="spacingAndGlyphs">·</text>
+<text x="984" y="529" fill="#878ca4" textLength="56" lengthAdjust="spacingAndGlyphs">100%</text>
+<path d="M1054 521h14" stroke="#585b70" stroke-width="2"/>
+<text x="46" y="563" fill="#cdd6f4" font-weight="bold" textLength="70" lengthAdjust="spacingAndGlyphs">enter</text>
+<text x="130" y="563" fill="#878ca4" textLength="84" lengthAdjust="spacingAndGlyphs">select</text>
+<text x="256" y="563" fill="#cdd6f4" font-weight="bold" textLength="42" lengthAdjust="spacingAndGlyphs">esc</text>
+<text x="312" y="563" fill="#878ca4" textLength="84" lengthAdjust="spacingAndGlyphs">cancel</text>
+<text x="438" y="563" fill="#cdd6f4" font-weight="bold" textLength="28" lengthAdjust="spacingAndGlyphs">⌃c</text>
+<text x="480" y="563" fill="#878ca4" textLength="56" lengthAdjust="spacingAndGlyphs">quit</text>
+<text x="578" y="563" fill="#cdd6f4" font-weight="bold" textLength="42" lengthAdjust="spacingAndGlyphs">tab</text>
+<text x="634" y="563" fill="#878ca4" textLength="70" lengthAdjust="spacingAndGlyphs">focus</text>
+<text x="746" y="563" fill="#cdd6f4" font-weight="bold" textLength="42" lengthAdjust="spacingAndGlyphs">←/→</text>
+<text x="802" y="563" fill="#878ca4" textLength="84" lengthAdjust="spacingAndGlyphs">option</text>
+<text x="46" y="597" fill="#cdd6f4" font-weight="bold" textLength="28" lengthAdjust="spacingAndGlyphs">⌃o</text>
+<text x="88" y="597" fill="#878ca4" textLength="70" lengthAdjust="spacingAndGlyphs">comfy</text>
+<text x="200" y="597" fill="#cdd6f4" font-weight="bold" textLength="42" lengthAdjust="spacingAndGlyphs">↑/↓</text>
+<text x="256" y="597" fill="#878ca4" textLength="84" lengthAdjust="spacingAndGlyphs">browse</text>
+<text x="382" y="597" fill="#cdd6f4" font-weight="bold" textLength="42" lengthAdjust="spacingAndGlyphs">1–9</text>
+<text x="438" y="597" fill="#878ca4" textLength="84" lengthAdjust="spacingAndGlyphs">select</text>
+</g>
+</svg>
