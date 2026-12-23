@@ -69,6 +69,12 @@ VALUE = {
     "-a",
     "--ask-for-approval",
     "--thread-source",
+    "--web-search",
+    "--approvals-reviewer",
+    "--service-tier",
+    "--reasoning-summary",
+    "--verbosity",
+    "--effort",
     "--output-schema",
     "--color",
     "-o",
@@ -228,7 +234,7 @@ def remember(sid, provider, key):
             tmp.unlink(missing_ok=True)
 
 
-def forward_explicit_profile(args, flags):
+def forward_explicit_profile(args, flags, fork_index):
     provided = [(k, i, v) for k in ("-p", "--profile") for i, v in flags.get(k, [])]
     if not provided:
         return
@@ -237,10 +243,21 @@ def forward_explicit_profile(args, flags):
     k, i, v = provided[0]
     listed = profiles()
     if v in listed and v != BASE:
-        checked(v)
+        target = checked(v)
     elif v == "default" or (v == "openai" and listed[BASE]["provider"] == "openai"):
         # Legacy -p openai stays usable while there is no real openai.config.toml.
-        checked(BASE)
+        target = checked(BASE)
+    else:
+        native(args)
+
+    # Native fork filters names by the destination provider. Resolve the source
+    # across providers first, while the original argument indices still apply.
+    if fork_index is not None and not UUID.fullmatch(args[fork_index]):
+        args[fork_index], _ = resolve(
+            args[fork_index], working_directory(flags), all_dirs=True, include_exec=True,
+            last=False, action="fork", fork_target=target["name"],
+        )
+    if target["base"]:
         start = i - 1 if i and args[i - 1] == k else i
         native(args[:start] + args[i + 1 :])
     native(args)
@@ -272,6 +289,14 @@ def parse(args):
     return flags, words
 
 
+def working_directory(flags):
+    directory = Path.cwd()
+    for k in ("-C", "--cd"):
+        if k in flags:
+            directory = Path(flags[k][-1][1]).expanduser().resolve()
+    return directory
+
+
 def connect():
     """Open the newest local Codex state file read-only, without running migrations."""
     directory = Path(os.environ.get("CODEX_SQLITE_HOME") or HOME).expanduser()
@@ -296,7 +321,7 @@ def connect():
     return db
 
 
-def resolve(name, directory, all_dirs, include_exec, last, action="resume"):
+def resolve(name, directory, all_dirs, include_exec, last, action="resume", *, fork_target=None):
     """Resolve a thread to its exact ID and provider before launching the native CLI."""
     try:
         db = connect()
@@ -354,9 +379,14 @@ def resolve(name, directory, all_dirs, include_exec, last, action="resume"):
                         continue
                 if last:
                     return r["id"], r["model_provider"]
-                key = match(r["id"], r["model_provider"])
-                profile = profiles()[key]["name"] if key is not None else "choose"
                 title = clean(r["thread_name"] or r["title"]) or "Untitled"
+                if fork_target is not None:
+                    # In a source picker the user has already chosen the destination.
+                    profile = clean(r["model_provider"]) or "unknown"
+                    title = f"{r['id'][-8:]}  {title}"
+                else:
+                    key = match(r["id"], r["model_provider"])
+                    profile = profiles()[key]["name"] if key is not None else "choose"
                 rows.append(
                     {
                         "key": r["id"],
@@ -375,6 +405,8 @@ def resolve(name, directory, all_dirs, include_exec, last, action="resume"):
                     }
                 )
     except (sqlite3.Error, OSError, ValueError, TypeError) as e:
+        if fork_target is not None:
+            die(f"Could not read the local session index ({type(e).__name__}). Pass the source UUID.")
         die(
             f"Could not read the local session index ({type(e).__name__}). Use -p NAME to choose explicitly."
         )
@@ -385,6 +417,10 @@ def resolve(name, directory, all_dirs, include_exec, last, action="resume"):
     if name and len(rows) == 1:
         return rows[0]["key"], rows[0]["provider"]
     title = "Resume a previous session" if action == "resume" else "Fork a previous session"
+    if fork_target is not None:
+        if not sys.stdin.isatty() or not sys.stderr.isatty():
+            die("Multiple sessions have this name. Pass the source UUID or choose interactively.")
+        title = f"Fork into {fork_target} · Select the source session"
     key = choose(rows, title=title, action=action, picking=False, all_dirs=all_dirs or bool(name))
     return key, next(r["provider"] for r in rows if r["key"] == key)
 
@@ -404,27 +440,24 @@ def main(args):
         "--ignore-user-config",
     }:
         native(args)
-    forward_explicit_profile(args, flags)
-    for k in ("-c", "--config"):
-        for _, value in flags.get(k, []):
-            if value.split("=", 1)[0].strip() == "model_provider":
-                native(args)
     batch = first in ("exec", "e")
     cmd = first
     if batch and len(words) > 1 and "--" not in args[: words[1]]:
         cmd = args[words[1]]
-        if cmd == "help":
-            native(args)
+    tail = words[2 if batch else 1 :]
+    last = "--last" in flags
+    name = args[tail[0]] if tail and not last else None
+    forward_explicit_profile(args, flags, tail[0] if cmd == "fork" and name else None)
+    for k in ("-c", "--config"):
+        for _, value in flags.get(k, []):
+            if value.split("=", 1)[0].strip() == "model_provider":
+                native(args)
+    if cmd == "help":
+        native(args)
     if cmd in ("resume", "fork"):
-        tail = words[2 if batch else 1 :]
-        last = "--last" in flags
-        name = args[tail[0]] if tail and not last else None
-        where = Path.cwd()
-        for k in ("-C", "--cd"):
-            if k in flags:
-                where = Path(flags[k][-1][1]).expanduser().resolve()
         sid, provider = resolve(
-            name, where, "--all" in flags, batch or "--include-non-interactive" in flags, last, cmd
+            name, working_directory(flags), "--all" in flags,
+            batch or "--include-non-interactive" in flags, last, cmd,
         )
         if not sid:
             die("No local session index. Use -p NAME to open the native picker.")

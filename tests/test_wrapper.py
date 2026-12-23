@@ -237,6 +237,78 @@ class WrapperTest(unittest.TestCase):
         self.assertEqual(state.read_bytes(), original)
         self.command("codex", "resume", str(uuid4()), ok=False)
 
+    def test_named_fork_keeps_explicit_destination(self):
+        self.install()
+        name = "原项目 'one'"
+        sid = self.thread("openai", name, self.config)
+        state = self.config / "state_5.sqlite"
+        original = state.read_bytes()
+        for option in (["--profile", "team"], ["--profile=team"], ["-p", "team"], ["-pteam"]):
+            with self.subTest(option=option):
+                tail = ["--no-daemon", "--", "keep --profile unchanged"]
+                self.assertEqual(
+                    self.cli(*option, "fork", name, *tail),
+                    option + ["fork", sid, *tail],
+                )
+        self.assertEqual(self.cli("fork", "-p", "team", name), ["fork", "-p", "team", sid])
+        self.assertEqual(self.cli("fork", name, "--profile=team"), ["fork", sid, "--profile=team"])
+        self.assertEqual(
+            self.cli("-p", "team", "exec", "fork", name, "hello"),
+            ["-p", "team", "exec", "fork", sid, "hello"],
+        )
+        options = ["exec", "-p", "team", "--web-search", "cached", "fork", "--effort", "high"]
+        self.assertEqual(self.cli(*options, name, "hello"), options + [sid, "hello"])
+        self.assertEqual(self.cli("resume", sid), ["resume", sid])
+        self.assertEqual(state.read_bytes(), original)
+        self.assertFalse((self.config / ".profile-picker").exists())
+
+    def test_named_fork_default_aliases_and_archived_duplicates(self):
+        self.install()
+        live = self.thread("gateway", "project")
+        archived = self.thread("openai", "project")
+        db = sqlite3.connect(self.config / "state_5.sqlite")
+        try:
+            db.execute("UPDATE threads SET archived=1 WHERE id=?", (archived,))
+            db.commit()
+        finally:
+            db.close()
+        self.assertEqual(self.cli("-p", "default", "fork", "project"), ["fork", live])
+        self.assertEqual(self.cli("fork", "project", "-p", "openai"), ["fork", live])
+        (self.config / "default.config.toml").write_text('model_provider="custom"\n')
+        self.assertEqual(
+            self.cli("--profile=default", "fork", "project"),
+            ["--profile=default", "fork", live],
+        )
+
+    def test_named_fork_picks_source_without_changing_target(self):
+        self.install()
+        source = self.thread("openai", "project")
+        second = self.thread("gateway", "project")
+        args = ["--profile", "team", "fork", "project"]
+        error = self.command("codex", *args, ok=False)
+        self.assertIn("UUID", error.stderr)
+        self.assertFalse(error.stdout)
+        output = self.menu(args, b"openai\r", [*args[:-1], source])
+        for text in ("openai", "gateway", source[-8:], second[-8:], "team"):
+            self.assertIn(text.encode(), output)
+        self.menu(args, second[-8:].encode() + b"\r", [*args[:-1], second])
+        self.menu(args, b"\x1b", None)
+        self.assertFalse((self.config / ".profile-picker").exists())
+
+    def test_explicit_fork_passthrough(self):
+        self.install()
+        prefix = ["-p", "team"]
+        self.assertEqual(self.cli(*prefix, "fork", "missing"), prefix + ["fork", "missing"])
+        sid = self.thread("openai", "project")
+        for tail in (
+            ["fork"], ["fork", "--all"], ["fork", sid, "project"],
+            ["fork", "--last", "project"], ["fork", "--help", "project"],
+            ["fork", "unknown"], ["resume", "project"], ["exec", "--", "fork", "project"],
+            ["--remote", "ws://localhost:9000", "fork", "project"],
+        ):
+            with self.subTest(tail=tail):
+                self.assertEqual(self.cli(*prefix, *tail), prefix + tail)
+
     def test_shared_provider_confirmation_is_per_session(self):
         self.install()
         sid = self.thread("openai")

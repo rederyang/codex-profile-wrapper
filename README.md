@@ -43,6 +43,18 @@ The wrapper reads the provider ID from Codex's local SQLite index. A unique matc
 
 For scripts, pass the profile explicitly, for example `codex -p review exec "Review this diff"`. Use `-p default` for the base configuration.
 
+## Fork a named session into another profile
+
+```sh
+codex --profile team fork "parser review"
+```
+
+The wrapper looks up the exact session name across all local providers and directories, skipping archived sessions. With one match it passes the source UUID to Codex and keeps `team` as the destination. The source session's saved profile preference stays unchanged.
+
+If several sessions share the name, select the source by provider or UUID in the picker. In a non-interactive shell, pass the source UUID to resolve a tie. If the index or name is absent, the native CLI receives the original selector. Explicit UUIDs, `--last` and the native picker without a name keep their existing behavior.
+
+This also works with `codex -p team exec fork "parser review" "Summarize the open questions"`. The destination provider may receive the inherited conversation on the next request. Some providers cannot restore another provider's compacted history.
+
 ## Update or remove
 
 Run `./install.sh` again to update. Run `./install.sh --uninstall` to restore the previous command. Profiles, history and saved choices stay in place.
